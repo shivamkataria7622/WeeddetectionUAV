@@ -1,0 +1,13 @@
+train: C:/Users/shivamkataria/Downloads/data_a1.v5i.yolov5pytorch/train/images
+val: C:/Users/shivamkataria/Downloads/data_a1.v5i.yolov5pytorch/valid/images
+test: C:/Users/shivamkataria/Downloads/data_a1.v5i.yolov5pytorch/test/images
+
+nc: 1
+names: ['weed']
+
+roboflow:
+  workspace: jbnu-bf4ij
+  project: a1-gmrlg
+  version: 5
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/jbnu-bf4ij/a1-gmrlg/dataset/5

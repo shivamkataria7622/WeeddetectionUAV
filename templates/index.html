@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriWeedDetection - AI Weed Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .info-note {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 12px 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            font-size: 0.95em;
+            color: #1976D2;
+        }
+        .info-note strong {
+            color: #0d47a1;
+        }
+        .info-note code {
+            background: #bbdefb;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 50px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            background: #f8f9ff;
+        }
+        .upload-area:hover {
+            background: #e8ecff;
+            border-color: #764ba2;
+            transform: translateY(-2px);
+        }
+        .upload-area.dragover {
+            background: #e0e7ff;
+            border-color: #4f46e5;
+        }
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        .upload-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .upload-hint {
+            color: #999;
+            font-size: 0.9em;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        .result img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-top: 15px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .loading.show {
+            display: block;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .filename {
+            margin-top: 15px;
+            color: #667eea;
+            font-weight: 600;
+            padding: 10px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            display: none;
+        }
+        .filename.show {
+            display: block;
+        }
+        .success-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        .info-box strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌾 AgriWeedDetection</h1>
+        <p class="subtitle">AI-Powered Weed Detection for Precision Agriculture</p>
+        
+        <div class="info-note">
+            <strong>📍 GPS Coordinates:</strong> To see location data, upload images from the <code>images_with_gps</code> folders in the dataset (test/images_with_gps, train/images_with_gps, or valid/images_with_gps).
+        </div>
+        
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <div class="upload-text">Click or Drag to Upload Image</div>
+                <p class="upload-hint">Upload agricultural field images for weed detection</p>
+                <p class="upload-hint" style="margin-top: 5px; font-size: 0.85em;">Supported: JPG, PNG, JPEG</p>
+                <input type="file" id="fileInput" name="file" accept="image/*">
+            </div>
+            <div class="filename" id="filename"></div>
+            <button type="submit" class="btn" id="detectBtn" disabled>🔍 Detect Weeds</button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="color: #667eea; font-weight: 600;">🤖 AI is analyzing your image...</p>
+            <p style="color: #999; font-size: 0.9em; margin-top: 5px;">This may take a few seconds</p>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="result" id="result">
+            <div class="success-badge">✅ Detection Complete!</div>
+            <img id="resultImage" src="" alt="Detection Result">
+            <p style="margin-top: 15px; color: #666;">Weeds detected and marked with bounding boxes</p>
+            
+            <!-- GPS Information -->
+            <div id="gpsInfo" style="display: none; margin-top: 20px; background: #f0f9ff; padding: 15px; border-radius: 10px; text-align: left;">
+                <div style="font-weight: bold; color: #667eea; margin-bottom: 10px; font-size: 1.1em;">📍 Location Information</div>
+                <div style="color: #555; line-height: 1.8;">
+                    <div><strong>Latitude:</strong> <span id="gpsLat"></span>°</div>
+                    <div><strong>Longitude:</strong> <span id="gpsLon"></span>°</div>
+                    <div><strong>Altitude:</strong> <span id="gpsAlt"></span> meters</div>
+                </div>
+                <a id="googleMapsLink" href="#" target="_blank" 
+                   style="display: inline-block; margin-top: 10px; padding: 8px 15px; background: #4285f4; color: white; text-decoration: none; border-radius: 5px; font-size: 0.9em;">
+                    🗺️ View on Google Maps
+                </a>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>ℹ️ About this model:</strong> This AI uses Modified YOLOv5 with Ghost Convolution, BottleneckCSP, and ECA layers for efficient weed detection in agricultural imagery.
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filename = document.getElementById('filename');
+        const detectBtn = document.getElementById('detectBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const resultImage = document.getElementById('resultImage');
+        const errorMessage = document.getElementById('errorMessage');
+        
+        let selectedFile = null;
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect(files[0]);
+            }
+        });
+
+        // File selection
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            selectedFile = file;
+            filename.textContent = `📁 Selected: ${file.name}`;
+            filename.classList.add('show');
+            detectBtn.disabled = false;
+            result.classList.remove('show');
+            errorMessage.classList.remove('show');
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            detectBtn.disabled = true;
+            loading.classList.add('show');
+            result.classList.remove('show');
+            errorMessage.classList.remove('show');
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Display result image
+                    resultImage.src = data.result_image;
+                    result.classList.add('show');
+                    
+                    // Display GPS info if available
+                    const gpsInfo = document.getElementById('gpsInfo');
+                    if (data.gps) {
+                        document.getElementById('gpsLat').textContent = data.gps.latitude;
+                        document.getElementById('gpsLon').textContent = data.gps.longitude;
+                        document.getElementById('gpsAlt').textContent = data.gps.altitude;
+                        document.getElementById('googleMapsLink').href = 
+                            `https://www.google.com/maps?q=${data.gps.latitude},${data.gps.longitude}`;
+                        gpsInfo.style.display = 'block';
+                    } else {
+                        gpsInfo.style.display = 'none';
+                    }
+                } else {
+                    const error = await response.json();
+                    errorMessage.textContent = `❌ Error: ${error.error || 'Detection failed. Please try again.'}`;
+                    errorMessage.classList.add('show');
+                }
+            } catch (error) {
+                errorMessage.textContent = `❌ Error: ${error.message}`;
+                errorMessage.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+                detectBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
