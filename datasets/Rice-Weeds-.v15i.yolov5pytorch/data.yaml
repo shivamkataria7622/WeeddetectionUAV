@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 1
+names: ['weed']
+
+roboflow:
+  workspace: preproject-3rf98
+  project: rice-weeds-c1bo1
+  version: 15
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/preproject-3rf98/rice-weeds-c1bo1/dataset/15
