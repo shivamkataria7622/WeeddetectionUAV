@@ -127,3 +127,15 @@ wandb/
 # Uploads
 uploads/
 temp_*
+
+# === Overrides for repo assets (allow tracking specific outputs) ===
+# Keep trained weights and web results
+!runs/train/rice_weed_model/**
+!runs/detect/web/**
+!runs/**/weights/*.pt
+
+# Include GPS-enhanced images
+!images_with_gps/**
+!images_with_gps/**/*.jpg
+!images_with_gps/**/*.jpeg
+!images_with_gps/**/*.png

@@ -1,0 +1,6 @@
+train: c:\Users\shivamkataria\Downloads\Rice-Weeds-.v15i.yolov5pytorch\train\images
+val: c:\Users\shivamkataria\Downloads\Rice-Weeds-.v15i.yolov5pytorch\valid\images
+test: c:\Users\shivamkataria\Downloads\Rice-Weeds-.v15i.yolov5pytorch\test\images
+
+nc: 1
+names: ['weed']

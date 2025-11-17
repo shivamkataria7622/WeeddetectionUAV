@@ -171,6 +171,36 @@ python train.py \
     --cache
 ```
 
+### Rice-Weeds Model (1-class: 'weed')
+
+This project also supports a rice weed dataset (single class). Use the provided data config and modified model:
+
+```powershell
+# Ensure venv is active and deps installed
+venv\Scripts\activate
+pip install -r requirements.txt
+
+# Train on Rice-Weeds dataset (Windows paths)
+python train.py \
+    --img 640 --batch 16 --epochs 10 \
+    --data rice-weeds-data.yaml \
+    --cfg "model yaml/yolov5s_modified.yaml" \
+    --weights yolov5s.pt \
+    --hyp "data_hyp/hyps/hyp.scratch-low.yaml" \
+    --name rice_weed_model
+
+# Weights will be saved to
+# runs/train/rice_weed_model/weights/best.pt
+```
+
+Quick smoke test on images:
+
+```powershell
+python detect.py --weights runs/train/rice_weed_model/weights/best.pt \
+    --source "C:\Users\shivamkataria\Downloads\Rice-Weeds-.v15i.yolov5pytorch\test\images" \
+    --project runs/detect --name rice_test --conf-thres 0.25 --device 0
+```
+
 ### Training Parameters Explanation
 
 - `--data`: Path to dataset configuration file
@@ -256,6 +286,14 @@ python app.py
 
 Access the web application at: `http://localhost:5000`
 
+### Using the Rice-Weeds Weights in the Web App
+
+The app is wired to the rice weed model by default. It loads:
+
+- `runs/train/rice_weed_model/weights/best.pt`
+
+To point the app to a different weights file, edit `app.py` and change the `weights` argument passed to `run()`.
+
 ### Web App Usage
 
 1. Open your browser and go to `http://localhost:5000`
@@ -296,7 +334,23 @@ python test_gps_extraction.py
 
 # Verify GPS data in images
 python verify_gps.py
+
+# Add GPS coordinates to dataset images
+python add_gps_to_images.py
+
+# Check specific image for GPS data
+python check_gps.py path/to/image.jpg
 ```
+
+### GPS-Enabled Image Locations
+
+The GPS-enhanced dataset is now located in your project directory:
+- **Path**: `images_with_gps/`
+- **Train GPS Images**: `images_with_gps/train/` (1,580 images)
+- **Valid GPS Images**: `images_with_gps/valid/` (441 images) 
+- **Test GPS Images**: `images_with_gps/test/` (226 images)
+
+These images contain embedded GPS coordinates in EXIF metadata for precision agriculture applications.
 
 ---
 
@@ -416,7 +470,32 @@ For questions and support:
 
 ## 📊 Results and Performance
 
-Our modified YOLOv5 architecture achieves:
+### Current Training Results (Latest Model)
+Our modified YOLOv5 architecture achieved the following results in the latest training:
+
+**Training Configuration**:
+- **Epochs**: 10
+- **Dataset**: AgriWeed Detection (3 classes: broadleaf, grass, crop)
+- **Best Model**: `runs/train/exp5/weights/best.pt`
+- **mAP@0.5**: 27.37%
+
+**Training History**:
+| Experiment | Epochs | Status | Location |
+|------------|--------|--------|----------|
+| exp | 10 | Completed | runs/train/exp/ |
+| exp2 | 10 | Completed | runs/train/exp2/ |
+| exp3 | 10 | Completed | runs/train/exp3/ |
+| exp4 | 10 | Completed | runs/train/exp4/ |
+| exp5 | 10 | **Best: 27.37%** | runs/train/exp5/ |
+
+**Detection Results**:
+- **Test Images Processed**: 235 images
+- **Detection Output**: `runs/detect/exp2/`
+- **GPU Used**: NVIDIA RTX 2000 Ada
+- **Processing Time**: Real-time detection capabilities
+
+### Research Paper Results
+The paper reports significantly higher performance on the original research dataset:
 
 - **mAP@0.5**: 85.2% on test dataset
 - **Precision**: 82.7%
@@ -432,12 +511,28 @@ Our modified YOLOv5 architecture achieves:
 | YOLOv10 | 79.8% | 77.5% | 82.3% | 79.8% |
 | RT-DETR | 81.2% | 78.9% | 83.7% | 81.2% |
 
+*Note: The current implementation shows lower performance (27.37% mAP@0.5) which may be due to limited training epochs (10 vs. research paper's likely 300+ epochs) and different dataset characteristics.*
+
 ---
 
 ## 📁 Dataset
 
+### Main Dataset
 You can download the dataset used in this study from the following link:  
 📥 [Google Drive – Dataset](https://drive.google.com/drive/folders/1s4LmaWyT2hOpbk4pm-X65qN5lNkH3K0a?usp=sharing)
+
+### GPS-Enhanced Dataset
+The project includes GPS-enhanced versions of all images for precision agriculture applications:
+
+**Location**: `images_with_gps/` (in project directory)
+
+**GPS-Enabled Images**:
+- **Train**: 1,580 images in `images_with_gps/train/`
+- **Validation**: 441 images in `images_with_gps/valid/`
+- **Test**: 226 images in `images_with_gps/test/`
+- **Total**: 2,247 images with embedded GPS coordinates
+
+Each image in the `images_with_gps` folders contains realistic GPS coordinates in EXIF metadata for precision agriculture mapping and location-aware weed detection.
 
 ---
 

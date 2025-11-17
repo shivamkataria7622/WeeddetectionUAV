@@ -69,7 +69,7 @@ def upload():
     try:
         # Run detection
         run(
-            weights='runs/train/exp5/weights/best.pt',
+            weights='runs/train/rice_weed_model/weights/best.pt',
             source=filepath,
             imgsz=[640, 640],
             conf_thres=0.25,
